@@ -1,7 +1,8 @@
-unzip
+zypr
 out
 *.o
 *.a
 abc.txt
 demo/__MACOSX/
 .DS_Store
+__pycache__/

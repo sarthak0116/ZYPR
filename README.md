@@ -6,30 +6,34 @@ Implements the ZIP format spec and a full DEFLATE decompressor (RFC 1951) by han
 
 ## Features
 
-- Extract ZIP files from the command line
+- List and extract ZIP files from the command line
 - Supports compression method 0 (stored) and method 8 (DEFLATE)
-- Full inflate implementation with fixed and dynamic Huffman blocks
+- Full inflate implementation: stored, fixed Huffman and dynamic Huffman blocks
+- Checks the CRC-32 of every file it extracts
+- Creates folders, and refuses unsafe paths such as `../../file` ("zip slip")
 - Zero dependencies — just a C compiler
+
+Not supported: encrypted entries, ZIP64 (archives over 4 GB or 65535 entries), split archives, and other compression methods such as bzip2.
 
 ## Installation
 
 ### Homebrew
 ```bash
-brew tap sarthaksingh/zypr
+brew tap sarthak0116/zypr
 brew install zypr
 ```
 
 ### Build from source
 ```bash
-git clone https://github.com/sarthaksingh/zypr
-cd zypr
+git clone https://github.com/sarthak0116/ZYPR
+cd ZYPR
 make
 ```
 
 ## Usage
 
 ```bash
-# Extract a ZIP file
+# Extract a ZIP file into the current directory
 zypr archive.zip
 
 # List contents without extracting
@@ -39,18 +43,30 @@ zypr -l archive.zip
 zypr -o output_dir archive.zip
 ```
 
+## Tests
+
+```bash
+make test
+```
+
+The tests (Python 3 standard library only) build ZIP files with Python's `zipfile`, `zlib` and Info-ZIP's `zip`, extract them with zypr, and compare every byte. They cover every block type, folders, empty files, data descriptors, archive comments, corrupt and truncated input, and zip-slip paths.
+
 ## Project Structure
 
 ```
-zypr/
+ZYPR/
 ├── src/
-│   ├── main.c        — entry point and argument parsing
-│   ├── zip.c         — ZIP format parsing and extraction
+│   ├── main.c        — command line: listing, extracting, folders, safe paths
+│   ├── zip.c         — ZIP format parsing, CRC-32
 │   └── inflate.c     — DEFLATE decompressor
 ├── include/
 │   ├── zip.h
 │   └── inflate.h
-└── Makefile
+├── tests/
+│   └── run_tests.py  — end-to-end tests
+├── demo/
+│   └── wq.zip
+└── makefile
 ```
 
 ## How it works
@@ -71,4 +87,3 @@ DEFLATE (used by most ZIP files) combines two algorithms:
 - **Huffman coding** — encodes symbols with variable-length bit codes, shorter for common symbols
 
 Zypr implements the full inflate algorithm including stored blocks, fixed Huffman blocks, and dynamic Huffman blocks.
-
