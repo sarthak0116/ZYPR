@@ -20,6 +20,7 @@ Not supported: encrypted entries, ZIP64 (archives over 4 GB or 65535 entries), s
 ### Homebrew
 ```bash
 brew tap sarthak0116/zypr
+brew trust --formula sarthak0116/zypr/zypr   # newer Homebrew asks you to trust third-party formulae
 brew install zypr
 ```
 
